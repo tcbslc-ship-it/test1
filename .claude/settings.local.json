@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:zeabur.com)",
+      "Bash(echo \"=== plugin dirs ===\"; find ~/.claude -type d -iname \"*zeabur*\" 2>/dev/null | head -20; echo \"=== skills ===\"; find ~/.claude -path \"*zeabur*\" -name \"SKILL.md\" 2>/dev/null | head -40)",
+      "Bash(npx zeabur@latest auth status -i=false)",
+      "Bash(git config *)",
+      "Read(//c/Program Files/Git/mingw64/bin/**)",
+      "Bash(command -v git-credential-manager)",
+      "Bash(command -v gh)",
+      "PowerShell(Write-Output \"=== node ===\"; \\(Get-Command node -ErrorAction SilentlyContinue\\).Source; node --version 2>&1; Write-Output \"=== npx ===\"; \\(Get-Command npx -ErrorAction SilentlyContinue\\).Source; Write-Output \"=== npm ===\"; \\(Get-Command npm -ErrorAction SilentlyContinue\\).Source)",
+      "PowerShell($w = \\(Get-Command winget -ErrorAction SilentlyContinue\\).Source; if \\($w\\) { Write-Output \"winget: $w\"; winget --version } else { Write-Output \"winget NOT found\" })",
+      "PowerShell(winget install OpenJS.NodeJS.LTS --silent --accept-source-agreements --accept-package-agreements -e 2>&1)",
+      "PowerShell(winget install GitHub.cli --silent --accept-source-agreements --accept-package-agreements -e 2>&1)",
+      "PowerShell($env:Path = [System.Environment]::GetEnvironmentVariable\\(\"Path\",\"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"Path\",\"User\"\\); Write-Output \"=== node ===\"; node --version; Write-Output \"=== npx ===\"; \\(Get-Command npx\\).Source; Write-Output \"=== gh ===\"; gh --version | Select-Object -First 1)"
+    ]
+  }
+}

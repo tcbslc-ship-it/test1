@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Johnny · 金融業頂尖業務</title>
+<style>
+  :root{
+    --bg:#0a0e1a;
+    --bg-2:#0f1626;
+    --panel:rgba(255,255,255,.04);
+    --panel-border:rgba(255,255,255,.08);
+    --ink:#eaf1ff;
+    --ink-soft:#9fb0d0;
+    --ink-dim:#66779a;
+    --cyan:#4fd6ff;
+    --blue:#5b8dff;
+    --violet:#8b7bff;
+    --glow:0 0 40px rgba(79,214,255,.25);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Pretendard","Helvetica Neue","PingFang TC","Microsoft JhengHei",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.7;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---- Ambient background ---- */
+  .bg-orbs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+  .orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
+  .orb.a{width:520px;height:520px;background:#123a6b;top:-140px;left:-120px}
+  .orb.b{width:480px;height:480px;background:#1c2b6b;bottom:-160px;right:-100px}
+  .orb.c{width:360px;height:360px;background:#0d5a6b;top:40%;left:55%;opacity:.35}
+  .grid-overlay{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(rgba(120,160,255,.04) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(120,160,255,.04) 1px,transparent 1px);
+    background-size:60px 60px;
+    mask-image:radial-gradient(circle at 50% 30%,#000 0%,transparent 75%);
+  }
+
+  .wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:0 24px}
+
+  /* ---- Nav ---- */
+  nav{
+    position:sticky;top:0;z-index:20;
+    backdrop-filter:blur(14px);
+    background:rgba(10,14,26,.55);
+    border-bottom:1px solid var(--panel-border);
+  }
+  .nav-inner{max-width:960px;margin:0 auto;padding:16px 24px;display:flex;justify-content:space-between;align-items:center}
+  .logo{font-weight:800;letter-spacing:.14em;font-size:.95rem;
+    background:linear-gradient(90deg,var(--cyan),var(--violet));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .nav-links{display:flex;gap:26px}
+  .nav-links a{color:var(--ink-soft);text-decoration:none;font-size:.85rem;letter-spacing:.05em;transition:color .25s}
+  .nav-links a:hover{color:var(--cyan)}
+  @media(max-width:560px){.nav-links{display:none}}
+
+  /* ---- Hero ---- */
+  header.hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;padding:80px 0 60px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;
+    color:var(--cyan);border:1px solid var(--panel-border);
+    padding:7px 16px;border-radius:99px;background:var(--panel);margin-bottom:28px;width:fit-content;
+  }
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+  .hero h1{
+    font-size:clamp(3rem,9vw,6.2rem);line-height:1.02;font-weight:800;letter-spacing:-.02em;
+    background:linear-gradient(180deg,#ffffff 30%,#7fa8ff 130%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .hero .role{
+    margin-top:18px;font-size:clamp(1.05rem,2.5vw,1.5rem);color:var(--ink-soft);font-weight:500;letter-spacing:.02em;
+  }
+  .hero .role b{color:var(--cyan);font-weight:700}
+  .hero .lede{margin-top:26px;max-width:560px;color:var(--ink-dim);font-size:1.02rem}
+  .cta{margin-top:40px;display:flex;gap:14px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;font-size:.92rem;
+    padding:14px 26px;border-radius:12px;transition:transform .25s,box-shadow .25s;letter-spacing:.02em;
+  }
+  .btn.primary{background:linear-gradient(90deg,var(--cyan),var(--blue));color:#04101f;box-shadow:var(--glow)}
+  .btn.primary:hover{transform:translateY(-3px);box-shadow:0 0 55px rgba(79,214,255,.45)}
+  .btn.ghost{border:1px solid var(--panel-border);color:var(--ink);background:var(--panel)}
+  .btn.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+
+  /* ---- Section ---- */
+  section{padding:72px 0;position:relative}
+  .sec-title{font-size:.75rem;letter-spacing:.32em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:14px}
+  .sec-head{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:700;letter-spacing:-.01em;margin-bottom:36px}
+  .sec-head span{background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+  /* ---- Stats ---- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:560px){.stats{grid-template-columns:1fr}}
+  .stat{
+    background:var(--panel);border:1px solid var(--panel-border);border-radius:18px;padding:28px 24px;
+    transition:transform .3s,border-color .3s;
+  }
+  .stat:hover{transform:translateY(-5px);border-color:rgba(79,214,255,.4)}
+  .stat .num{font-size:2.6rem;font-weight:800;
+    background:linear-gradient(180deg,#fff,#5b8dff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .stat .label{color:var(--ink-soft);font-size:.9rem;margin-top:6px}
+
+  /* ---- About / cards ---- */
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  @media(max-width:640px){.cards{grid-template-columns:1fr}}
+  .card{
+    background:var(--panel);border:1px solid var(--panel-border);border-radius:18px;padding:30px;
+    position:relative;overflow:hidden;transition:transform .3s,border-color .3s;
+  }
+  .card::before{content:"";position:absolute;top:0;left:0;width:100%;height:2px;
+    background:linear-gradient(90deg,var(--cyan),var(--violet));opacity:0;transition:opacity .3s}
+  .card:hover{transform:translateY(-5px);border-color:rgba(139,123,255,.4)}
+  .card:hover::before{opacity:1}
+  .card .ico{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,rgba(79,214,255,.18),rgba(139,123,255,.18));font-size:1.4rem;margin-bottom:16px}
+  .card h3{font-size:1.15rem;margin-bottom:8px}
+  .card p{color:var(--ink-soft);font-size:.94rem}
+
+  /* ---- Skills / tags ---- */
+  .tags{display:flex;flex-wrap:wrap;gap:12px}
+  .tag{
+    padding:11px 20px;border-radius:99px;font-size:.9rem;font-weight:500;
+    background:var(--panel);border:1px solid var(--panel-border);color:var(--ink-soft);transition:.25s;
+  }
+  .tag:hover{color:var(--cyan);border-color:var(--cyan);transform:translateY(-2px)}
+
+  /* ---- Contact ---- */
+  .contact-box{
+    background:linear-gradient(135deg,rgba(20,40,80,.5),rgba(30,20,70,.4));
+    border:1px solid var(--panel-border);border-radius:24px;padding:56px 40px;text-align:center;
+  }
+  .contact-box h2{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:800;margin-bottom:16px;letter-spacing:-.01em}
+  .contact-box p{color:var(--ink-soft);max-width:480px;margin:0 auto 32px}
+  .contact-links{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+  footer{padding:40px 0;text-align:center;color:var(--ink-dim);font-size:.82rem;border-top:1px solid var(--panel-border)}
+
+  /* ---- reveal animation ---- */
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+  <div class="bg-orbs"><span class="orb a"></span><span class="orb b"></span><span class="orb c"></span></div>
+  <div class="grid-overlay"></div>
+
+  <nav>
+    <div class="nav-inner">
+      <div class="logo">JOHNNY</div>
+      <div class="nav-links">
+        <a href="#about">關於</a>
+        <a href="#skills">專長</a>
+        <a href="#contact">聯繫</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="hero">
+      <span class="eyebrow reveal"><span class="dot"></span>FINANCE · TOP PERFORMER</span>
+      <h1 class="reveal">Johnny</h1>
+      <p class="role reveal">金融業 <b>頂尖業務</b> — 用專業與信任，成就每一筆財富決策</p>
+      <p class="lede reveal">冷靜、精準、值得託付。在瞬息萬變的市場中，我把複雜化為清晰，替客戶守住每一次機會。</p>
+      <div class="cta reveal">
+        <a href="#contact" class="btn primary">與我聯繫 →</a>
+        <a href="#about" class="btn ghost">了解更多</a>
+      </div>
+    </header>
+
+    <section id="stats">
+      <div class="stats">
+        <div class="stat reveal"><div class="num">8+</div><div class="label">年金融業資歷</div></div>
+        <div class="stat reveal"><div class="num">Top 1%</div><div class="label">全國業績排名</div></div>
+        <div class="stat reveal"><div class="num">500+</div><div class="label">長期信任客戶</div></div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="sec-title reveal">ABOUT ME</div>
+      <h2 class="sec-head reveal">關於 <span>Johnny</span></h2>
+      <div class="cards">
+        <div class="card reveal">
+          <div class="ico">📈</div>
+          <h3>頂尖業務實力</h3>
+          <p>連續多年業績名列前茅，擅長資產配置與風險規劃，替客戶在市場中找到最穩健的成長路徑。</p>
+        </div>
+        <div class="card reveal">
+          <div class="ico">🤝</div>
+          <h3>信任至上</h3>
+          <p>我相信金融的核心是人。透明、負責、長期陪伴，是我與每一位客戶維繫關係的方式。</p>
+        </div>
+        <div class="card reveal">
+          <div class="ico">🎯</div>
+          <h3>精準決策</h3>
+          <p>用數據說話、用邏輯判斷。在複雜的市場資訊裡，快速抓住關鍵，做出對客戶最有利的決定。</p>
+        </div>
+        <div class="card reveal">
+          <div class="ico">✨</div>
+          <h3>韓風帥氣品味</h3>
+          <p>喜歡俐落、有型的韓系風格。相信專業之外，得體的形象與細節，也是給客戶的第一份信任感。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills">
+      <div class="sec-title reveal">EXPERTISE</div>
+      <h2 class="sec-head reveal">我的 <span>專長領域</span></h2>
+      <div class="tags reveal">
+        <span class="tag">資產配置</span>
+        <span class="tag">財富管理</span>
+        <span class="tag">風險規劃</span>
+        <span class="tag">投資策略</span>
+        <span class="tag">保險規劃</span>
+        <span class="tag">退休規劃</span>
+        <span class="tag">客戶關係經營</span>
+        <span class="tag">市場分析</span>
+        <span class="tag">稅務優化</span>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="contact-box reveal">
+        <h2>讓我們聊聊你的財富藍圖</h2>
+        <p>無論是投資規劃、資產配置，還是想為未來多一份保障，歡迎隨時與我聯繫。</p>
+        <div class="contact-links">
+          <a href="mailto:johnny@example.com" class="btn primary">✉ Email 我</a>
+          <a href="#" class="btn ghost">💬 預約諮詢</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>© 2026 Johnny · 金融業頂尖業務 — Designed with a cool mind.</footer>
+
+  <script>
+    const io=new IntersectionObserver((es)=>{
+      es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})
+    },{threshold:.15});
+    document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%4*70)+'ms';io.observe(el)});
+  </script>
+</body>
+</html>
