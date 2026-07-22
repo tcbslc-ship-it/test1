@@ -1,6 +1,15 @@
 # Claude Code local settings
 .claude/
 
+# Node
+node_modules/
+
+# Local SQLite data
+data/
+*.db
+*.db-shm
+*.db-wal
+
 # OS files
 Thumbs.db
 .DS_Store
