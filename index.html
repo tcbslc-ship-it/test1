@@ -163,7 +163,32 @@
   .gb-item .gb-time{font-size:.72rem;color:var(--ink-dim);white-space:nowrap;flex-shrink:0}
   .gb-item .gb-msg{color:var(--ink-soft);font-size:.94rem;white-space:pre-wrap;word-break:break-word;line-height:1.6}
   .gb-empty{color:var(--ink-dim);font-size:.9rem;text-align:center;padding:40px 0}
-  .gb-count{font-size:.8rem;color:var(--ink-dim);margin-bottom:14px}
+  .gb-count-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .gb-count{font-size:.8rem;color:var(--ink-dim)}
+  .gb-admin-toggle{background:none;border:none;color:var(--ink-dim);font-size:.78rem;cursor:pointer;padding:4px 8px;border-radius:8px;transition:color .2s,background .2s;font-family:inherit}
+  .gb-admin-toggle:hover{color:var(--cyan);background:var(--panel)}
+  .gb-admin-login{display:none;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .gb-admin-login.show{display:flex}
+  .gb-admin-login input{
+    flex:1;min-width:160px;background:rgba(10,16,30,.6);border:1px solid var(--panel-border);border-radius:10px;
+    padding:9px 12px;color:var(--ink);font-family:inherit;font-size:.85rem;
+  }
+  .gb-admin-login input:focus{outline:none;border-color:var(--cyan)}
+  .gb-admin-login button{padding:9px 16px;border-radius:10px;border:none;cursor:pointer;font-family:inherit;font-size:.85rem;font-weight:600;background:linear-gradient(90deg,var(--cyan),var(--blue));color:#04101f}
+  .gb-admin-bar{display:none;align-items:center;gap:12px;margin-bottom:16px;padding:10px 14px;border-radius:12px;background:rgba(79,214,255,.08);border:1px solid rgba(79,214,255,.25);flex-wrap:wrap}
+  .gb-admin-bar.show{display:flex}
+  .gb-admin-bar .badge{font-size:.75rem;font-weight:700;color:var(--cyan);letter-spacing:.05em}
+  .gb-admin-bar button{background:none;border:1px solid var(--panel-border);color:var(--ink-soft);font-size:.76rem;padding:6px 12px;border-radius:8px;cursor:pointer;font-family:inherit;transition:.2s}
+  .gb-admin-bar button:hover{border-color:var(--cyan);color:var(--cyan)}
+  .gb-admin-bar button.danger:hover{border-color:#ff8095;color:#ff8095}
+  .gb-item{position:relative}
+  .gb-del{
+    position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:8px;border:1px solid var(--panel-border);
+    background:rgba(10,16,30,.6);color:var(--ink-dim);cursor:pointer;font-size:.9rem;line-height:1;display:none;align-items:center;justify-content:center;transition:.2s;
+  }
+  .gb-item.admin .gb-del{display:flex}
+  .gb-item.admin .gb-head{padding-right:32px}
+  .gb-del:hover{border-color:#ff8095;color:#ff8095;background:rgba(255,128,149,.1)}
 
   /* ---- Contact ---- */
   .contact-box{
@@ -273,7 +298,19 @@
           <div class="gb-hint" id="gbHint"></div>
         </form>
         <div class="reveal">
-          <div class="gb-count" id="gbCount"></div>
+          <div class="gb-count-row">
+            <div class="gb-count" id="gbCount"></div>
+            <button class="gb-admin-toggle" id="gbAdminToggle" type="button">🔒 管理</button>
+          </div>
+          <form class="gb-admin-login" id="gbAdminLogin" autocomplete="off">
+            <input id="gbAdminToken" type="password" placeholder="輸入管理員 token" />
+            <button type="submit">進入管理</button>
+          </form>
+          <div class="gb-admin-bar" id="gbAdminBar">
+            <span class="badge">🛠 管理模式</span>
+            <button type="button" id="gbClearAll" class="danger">清空全部</button>
+            <button type="button" id="gbExitAdmin">退出</button>
+          </div>
           <div class="gb-list" id="gbList">
             <div class="gb-empty">載入留言中…</div>
           </div>
@@ -310,7 +347,16 @@
       const hint=document.getElementById('gbHint');
       const list=document.getElementById('gbList');
       const count=document.getElementById('gbCount');
+      const adminToggle=document.getElementById('gbAdminToggle');
+      const adminLogin=document.getElementById('gbAdminLogin');
+      const adminTokenEl=document.getElementById('gbAdminToken');
+      const adminBar=document.getElementById('gbAdminBar');
+      const clearAllBtn=document.getElementById('gbClearAll');
+      const exitAdminBtn=document.getElementById('gbExitAdmin');
       if(!form) return;
+
+      let adminToken=sessionStorage.getItem('gbAdminToken')||'';
+      let lastItems=[];
 
       function fmtTime(s){
         // s is UTC "YYYY-MM-DD HH:MM:SS" from SQLite; render in local time
@@ -319,6 +365,7 @@
         return d.toLocaleString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
       }
       function render(items){
+        lastItems=items;
         list.innerHTML='';
         if(!items.length){
           const e=document.createElement('div');e.className='gb-empty';
@@ -327,13 +374,18 @@
         }
         count.textContent='共 '+items.length+' 則留言';
         for(const it of items){
-          const item=document.createElement('div');item.className='gb-item';
+          const item=document.createElement('div');item.className='gb-item'+(adminToken?' admin':'');
           const head=document.createElement('div');head.className='gb-head';
           const nm=document.createElement('span');nm.className='gb-name';nm.textContent=it.name;
           const tm=document.createElement('span');tm.className='gb-time';tm.textContent=fmtTime(it.created_at);
           head.appendChild(nm);head.appendChild(tm);
           const body=document.createElement('div');body.className='gb-msg';body.textContent=it.message;
           item.appendChild(head);item.appendChild(body);
+          if(adminToken){
+            const del=document.createElement('button');del.className='gb-del';del.type='button';
+            del.textContent='✕';del.title='刪除這則留言';del.dataset.id=it.id;
+            item.appendChild(del);
+          }
           list.appendChild(item);
         }
       }
@@ -367,6 +419,77 @@
           btn.disabled=false;btn.textContent=orig;
         }
       });
+
+      // ---- Admin mode ----
+      function enterAdminUI(){
+        adminBar.classList.add('show');
+        adminLogin.classList.remove('show');
+        if(adminToggle) adminToggle.style.display='none';
+        render(lastItems);
+      }
+      function exitAdminUI(){
+        adminToken='';sessionStorage.removeItem('gbAdminToken');
+        adminBar.classList.remove('show');
+        if(adminToggle) adminToggle.style.display='';
+        render(lastItems);
+      }
+      // Only reveal the 管理 toggle if the server has admin enabled.
+      fetch('/api/admin/status').then(r=>r.json()).then(s=>{
+        if(!s.enabled){ if(adminToggle) adminToggle.style.display='none'; }
+      }).catch(()=>{ if(adminToggle) adminToggle.style.display='none'; });
+
+      if(adminToggle){
+        adminToggle.addEventListener('click',()=>{ adminLogin.classList.toggle('show'); if(adminLogin.classList.contains('show')) adminTokenEl.focus(); });
+      }
+      adminLogin.addEventListener('submit',async(ev)=>{
+        ev.preventDefault();
+        const tok=adminTokenEl.value.trim();
+        if(!tok) return;
+        try{
+          const r=await fetch('/api/admin/verify',{method:'POST',headers:{'X-Admin-Token':tok}});
+          if(!r.ok) throw new Error('bad');
+          adminToken=tok;sessionStorage.setItem('gbAdminToken',tok);
+          adminTokenEl.value='';
+          enterAdminUI();
+        }catch(e){
+          adminTokenEl.value='';
+          adminTokenEl.placeholder='token 錯誤，再試一次';
+        }
+      });
+      exitAdminBtn.addEventListener('click',exitAdminUI);
+
+      // Delete a single message (event delegation).
+      list.addEventListener('click',async(ev)=>{
+        const del=ev.target.closest('.gb-del');
+        if(!del||!adminToken) return;
+        const id=del.dataset.id;
+        if(!confirm('確定要刪除這則留言嗎？')) return;
+        try{
+          const r=await fetch('/api/messages/'+encodeURIComponent(id),{method:'DELETE',headers:{'X-Admin-Token':adminToken}});
+          if(r.status===403){alert('管理員驗證已失效，請重新登入');exitAdminUI();return;}
+          if(!r.ok) throw new Error('bad');
+          await load();
+        }catch(e){ alert('刪除失敗，請稍後再試'); }
+      });
+
+      clearAllBtn.addEventListener('click',async()=>{
+        if(!adminToken) return;
+        if(!confirm('確定要清空「全部」留言嗎？此動作無法復原。')) return;
+        try{
+          const r=await fetch('/api/messages',{method:'DELETE',headers:{'X-Admin-Token':adminToken}});
+          if(r.status===403){alert('管理員驗證已失效，請重新登入');exitAdminUI();return;}
+          if(!r.ok) throw new Error('bad');
+          await load();
+        }catch(e){ alert('清空失敗，請稍後再試'); }
+      });
+
+      // Restore admin UI if a valid token is still in this session.
+      if(adminToken){
+        fetch('/api/admin/verify',{method:'POST',headers:{'X-Admin-Token':adminToken}})
+          .then(r=>{ if(r.ok) enterAdminUI(); else { adminToken=''; sessionStorage.removeItem('gbAdminToken'); } })
+          .catch(()=>{});
+      }
+
       load();
     })();
   </script>
